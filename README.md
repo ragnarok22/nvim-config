@@ -111,8 +111,7 @@ NVIM_APPNAME=ragnarok22/nvim-config/ nvim
 + [nvim-treesitter/nvim-treesitter-textobjects](https://dotfyle.com/plugins/nvim-treesitter/nvim-treesitter-textobjects)
 ### utility
 
-+ [stevearc/dressing.nvim](https://dotfyle.com/plugins/stevearc/dressing.nvim)
-+ [echasnovski/mini.nvim](https://dotfyle.com/plugins/echasnovski/mini.nvim)
++ [nvim-mini/mini.nvim](https://dotfyle.com/plugins/nvim-mini/mini.nvim)
 + [ragnarok22/whereami.nvim](https://dotfyle.com/plugins/ragnarok22/whereami.nvim)
 ## Language Servers
 

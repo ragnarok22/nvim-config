@@ -4,6 +4,7 @@ return {
   lazy = false,
   keys = {
     { '-', '<cmd>Oil<cr>', desc = 'Open parent directory (oil)' },
+    { '<leader>pv', '<cmd>Oil<cr>', desc = 'Open parent directory (oil)' },
     { '<leader>o', '<cmd>Oil<cr>', desc = 'Open oil file editor' },
   },
   opts = {

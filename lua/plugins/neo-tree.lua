@@ -10,10 +10,12 @@ return {
   lazy = false,
   keys = {
     { '<C-i>', ':Neotree reveal<CR>', desc = 'NeoTree reveal', silent = true },
+    { '<leader>gs', '<cmd>Neotree float git_status<cr>', desc = 'Git status' },
   },
   opts = {
     close_if_last_window = true,
     filesystem = {
+      hijack_netrw_behavior = 'disabled', -- Oil handles directories.
       window = {
         mappings = {
           ['<C-i>'] = 'close_window',
@@ -22,7 +24,7 @@ return {
     },
     window = {
       mappings = {
-        ['P'] = { 'toggle_preview', config = { use_float = false, use_snacks_image = true, use_image_nvim = true } },
+        ['P'] = { 'toggle_preview', config = { use_float = false, use_snacks_image = true, use_image_nvim = false } },
       },
     },
   },

@@ -27,9 +27,9 @@ return {
     },
     -- optional for floating window border decoration
     dependencies = { 'nvim-lua/plenary.nvim' },
-  },
-  keys = {
-    { '<leader>lg', '<CMD>LazyGit<CR>', desc = 'Open LazyGit' },
+    keys = {
+      { '<leader>lg', '<cmd>LazyGit<cr>', desc = 'Open LazyGit' },
+    },
   },
 
   {
@@ -52,7 +52,7 @@ return {
   },
 
   { -- Collection of various small independent plugins/modules
-    'echasnovski/mini.nvim',
+    'nvim-mini/mini.nvim',
     config = function()
       -- Better Around/Inside textobjects
       --

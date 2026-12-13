@@ -26,6 +26,7 @@ return {
       },
     },
     file_selector = { provider = 'telescope' },
+    input = { provider = 'snacks' },
   },
   -- if you want to build from source then do `make BUILD_FROM_SOURCE=true`
   build = 'make',
@@ -35,11 +36,11 @@ return {
     { 'ColinKennedy/mega.cmdparse', dependencies = { 'ColinKennedy/mega.logging' } },
     'nvim-treesitter/nvim-treesitter',
     'nvim-telescope/telescope.nvim', -- file_selector provider
-    'stevearc/dressing.nvim',
     {
       'folke/snacks.nvim',
       priority = 1000,
       lazy = false,
+      opts = { input = { enabled = true } },
     },
     'nvim-tree/nvim-web-devicons',
     'zbirenbaum/copilot.lua',

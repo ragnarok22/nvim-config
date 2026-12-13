@@ -2,9 +2,6 @@
 -- See `:help vim.keymap.set()`
 vim.keymap.set({ 'n', 'v' }, '<Space>', '<Nop>', { silent = true })
 
--- Open Vim explorer
-vim.keymap.set('n', '<leader>pv', vim.cmd.Ex)
-
 -- Remap for dealing with word wrap
 vim.keymap.set('n', 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
 vim.keymap.set('n', 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
@@ -47,12 +44,6 @@ vim.keymap.set('n', '<leader><', '10 <C-W><', { desc = 'Decrease split size' })
 -- Open Splited files
 vim.keymap.set('n', '<leader>h', ':split<CR>', { desc = 'Open horizontal split' })
 vim.keymap.set('n', '<leader>v', ':vsplit<CR>', { desc = 'Open vertical split' })
-
--- Git
-vim.keymap.set('n', '<leader>gs', vim.cmd.Git, { desc = 'Git status' })
-
--- Open LazyGit
-vim.keymap.set('n', '<leader>lg', ':LazyGit<CR>', { desc = 'Open LazyGit' })
 
 -- Clear highlights on search when pressing <Esc> in normal mode
 --  See `:help hlsearch`

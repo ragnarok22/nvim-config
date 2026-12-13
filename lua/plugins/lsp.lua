@@ -29,23 +29,23 @@ return {
       'saghen/blink.cmp',
     },
     config = function()
-      -- LSP provides Neovim with features like:
-      --  - Go to definition
-      --  - Find references
-      --  - Autocompletion
-      --  - Symbol Search
-      --  - and more!
-      --
-      -- Thus, Language Servers are external tools that must be installed separately from
-      -- Neovim. This is where `mason` and related plugins come into play.
-      --
-      -- If you're wondering about lsp vs treesitter, you can check out the wonderfully
-      -- and elegantly composed help section, `:help lsp-vs-treesitter`
+      local highlight_group = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = true })
+      local highlight_method = 'textDocument/documentHighlight'
 
-      --  This function gets run when an LSP attaches to a particular buffer.
-      --    That is to say, every time a new file is opened that is associated with
-      --    an lsp (for example, opening `main.rs` is associated with `rust_analyzer`) this
-      --    function will be executed to configure the current buffer
+      -- Multiple servers can share a buffer. Only remove highlights with the last provider.
+      vim.api.nvim_create_autocmd('LspDetach', {
+        group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
+        callback = function(event)
+          for _, client in ipairs(vim.lsp.get_clients { bufnr = event.buf, method = highlight_method }) do
+            if client.id ~= event.data.client_id then
+              return
+            end
+          end
+          vim.lsp.util.buf_clear_references(event.buf)
+          vim.api.nvim_clear_autocmds { group = highlight_group, buf = event.buf }
+        end,
+      })
+
       vim.api.nvim_create_autocmd('LspAttach', {
         group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
         callback = function(event)
@@ -96,32 +96,20 @@ return {
           --  For example, in C this would take you to the header.
           map('gD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
 
-          -- The following two autocommands are used to highlight references of the
-          -- word under your cursor when your cursor rests there for a little while.
-          --    See `:help CursorHold` for information about when this is executed
-          --
-          -- When you move your cursor, the highlights will be cleared (the second autocommand).
+          -- Register one set of reference highlights per buffer.
           local client = vim.lsp.get_client_by_id(event.data.client_id)
-          if client and client:supports_method('textDocument/documentHighlight', event.buf) then
-            local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
+          if client and client:supports_method(highlight_method, event.buf) then
+            vim.api.nvim_clear_autocmds { group = highlight_group, buf = event.buf }
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
               buf = event.buf,
-              group = highlight_augroup,
+              group = highlight_group,
               callback = vim.lsp.buf.document_highlight,
             })
 
             vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
               buf = event.buf,
-              group = highlight_augroup,
+              group = highlight_group,
               callback = vim.lsp.buf.clear_references,
-            })
-
-            vim.api.nvim_create_autocmd('LspDetach', {
-              group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
-              callback = function(event2)
-                vim.lsp.buf.clear_references()
-                vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buf = event2.buf }
-              end,
             })
           end
 
@@ -131,7 +119,8 @@ return {
           -- This may be unwanted, since they displace some of your code
           if client and client:supports_method('textDocument/inlayHint', event.buf) then
             map('<leader>th', function()
-              vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf })
+              local filter = { bufnr = event.buf }
+              vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
             end, '[T]oggle Inlay [H]ints')
           end
         end,
@@ -141,7 +130,19 @@ return {
       -- See :help vim.diagnostic.Opts
       vim.diagnostic.config {
         severity_sort = true,
-        float = { border = 'rounded', source = 'if_many' },
+        float = {
+          border = 'rounded',
+          source = 'if_many',
+          format = function(diagnostic)
+            if diagnostic.source == 'typescript' then
+              local formatter = require('format-ts-errors')[tonumber(diagnostic.code)]
+              if formatter then
+                return formatter(diagnostic.message)
+              end
+            end
+            return diagnostic.message
+          end,
+        },
         underline = { severity = vim.diagnostic.severity.ERROR },
         signs = vim.g.have_nerd_font and {
           text = {
@@ -151,19 +152,7 @@ return {
             [vim.diagnostic.severity.HINT] = '󰌶 ',
           },
         } or {},
-        virtual_text = {
-          source = 'if_many',
-          spacing = 2,
-          format = function(diagnostic)
-            local diagnostic_message = {
-              [vim.diagnostic.severity.ERROR] = diagnostic.message,
-              [vim.diagnostic.severity.WARN] = diagnostic.message,
-              [vim.diagnostic.severity.INFO] = diagnostic.message,
-              [vim.diagnostic.severity.HINT] = diagnostic.message,
-            }
-            return diagnostic_message[diagnostic.severity]
-          end,
-        },
+        virtual_text = { source = 'if_many', spacing = 2 },
       }
 
       -- Enable the following language servers
@@ -211,16 +200,6 @@ return {
               diagnostics = {
                 globals = { 'vim' },
               },
-              workspace = {
-                library = {
-                  vim.fn.expand '$VIMRUNTIME/lua',
-                  vim.fn.expand '$VIMRUNTIME/lua/vim/lsp',
-                  vim.fn.stdpath 'data' .. '/lazy/lazy.nvim/lua/lazy',
-                  '${3rd}/luv/library',
-                },
-                maxPreload = 100000,
-                preloadFileSize = 10000,
-              },
             },
           },
         },
@@ -237,10 +216,12 @@ return {
       vim.list_extend(ensure_installed, {
         'stylua',
         'debugpy',
+        'markdownlint',
+        'prettier',
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
     end,
   },
   -- TS errors easy to read
-  { 'davidosomething/format-ts-errors.nvim' },
+  { 'davidosomething/format-ts-errors.nvim', lazy = true },
 }
